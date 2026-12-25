@@ -2,59 +2,58 @@
 
 **Turn software ideas into application prototypes with AI.**
 
-IDEA2APP is an AI-powered application builder. It helps turn a plain-language idea into a feasibility report, a structured project blueprint, and a generated code prototype. It also lets users upload an existing project ZIP, inspect its files, and request AI-assisted edits or redesigns.
+IDEA2APP is an AI-assisted application builder. It helps turn a plain-language idea into a feasibility report, a structured project blueprint, and a generated code prototype. It also supports importing an existing project ZIP for inspection and AI-assisted edits or redesigns.
 
-> **Project status:** Active development. The repository is evolving, so some workflows and supported project types may change.
+> **Project status:** Active development. This repository's current default branch is `wip/bugfix`. Features, supported project types, and preview behavior may change while development continues.
 
-## Core features
+## What it does
 
-- **Idea analysis:** Review an idea and generate a feasibility report.
-- **Project blueprint:** Create a structured plan with project details, requirements, and a proposed technical direction.
-- **Blueprint export:** Download the generated blueprint as a PDF.
-- **AI code generation:** Generate a project file structure and source code from the blueprint.
-- **Code validation:** Run project checks and attempt AI-assisted fixes when validation issues are found.
-- **Preview and export:** Launch an isolated preview for generated projects and download the project as a ZIP.
-- **Version history:** Keep project versions so changes can be inspected and older versions can be selected.
-- **Existing project import:** Upload a project ZIP, inspect its files and detected stack, then request AI-assisted edits or redesigns.
-- **Project download:** Export updated project versions as ZIP files.
+- **Analyse an idea:** Generate a feasibility report and review project requirements.
+- **Plan the project:** Create a structured blueprint with requirements and a proposed technical direction.
+- **Export the blueprint:** Download the generated plan as a PDF.
+- **Generate code:** Create a project file structure and source code from the blueprint.
+- **Validate projects:** Run available project checks and attempt AI-assisted fixes.
+- **Preview and export:** Launch supported project previews and download generated projects as ZIP files.
+- **Import existing projects:** Upload a project ZIP, inspect its structure and detected stack, then request AI-assisted edits or redesigns.
+- **Review versions:** Keep project versions so earlier outputs can be inspected or selected.
 
 ## Main workflows
 
-### 1. Create New
+### Create New
 
 1. Enter a software idea or upload an idea PDF.
-2. Optionally add a project title and preferred technology stack.
+2. Add an optional project title and preferred technology stack.
 3. Generate the feasibility report and project blueprint.
-4. Download the blueprint PDF.
+4. Review or download the blueprint PDF.
 5. Generate the application code.
-6. Review the file structure or inspect frontend and backend files.
-7. Validate the generated project, launch its preview, and download the ZIP.
+6. Inspect the generated files.
+7. Run available validation checks, preview supported projects, and export the ZIP.
 
-**Workflow:** Idea → Feasibility Analysis → Blueprint → Code Generation → Validation → Preview → ZIP Export
+**Workflow:** Idea → Feasibility → Blueprint → Code Generation → Validation → Preview → ZIP Export
 
-### 2. Existing Project
+### Existing Project
 
 1. Upload an existing project as a ZIP file.
-2. IDEA2APP extracts and inspects the project files.
-3. Review the detected project structure and technology stack.
-4. Submit a request to edit or redesign the project with AI.
-5. Review the updated version and its validation result.
-6. Preview and export the updated project.
+2. Let IDEA2APP extract and inspect the project.
+3. Review the detected file structure and technology stack.
+4. Request an AI-assisted edit or redesign.
+5. Review the updated version and validation result.
+6. Preview supported projects and export the updated ZIP.
 
 **Workflow:** ZIP Upload → Project Inspection → AI Edit / Redesign → Validation → Preview → ZIP Export
 
 The ZIP importer blocks unsafe archive paths and skips common dependency or build folders such as `.git`, `.venv`, `node_modules`, and `__pycache__`.
 
-## How the AI workflow works
+## AI workflow
 
 IDEA2APP uses Google's Gemini API through the Google Gen AI Python SDK.
 
-- Idea analysis produces a structured feasibility report.
-- Blueprint generation turns the idea and feasibility result into a project plan.
+- Idea analysis creates a structured feasibility report.
+- Blueprint generation turns the idea and analysis into a project plan.
 - Code generation creates a structured file manifest.
-- Edit and redesign requests use the existing project files as context.
-- Pydantic schemas are used to validate structured AI responses.
-- Configured fallback model names can be used if a model request fails.
+- Edit and redesign requests use imported project files as context.
+- Pydantic schemas validate structured AI responses.
+- Configured fallback model names can be used when a model request fails.
 
 A Gemini API key is required for AI-powered features.
 
@@ -66,12 +65,12 @@ A Gemini API key is required for AI-powered features.
 | Application logic | Python |
 | AI integration | Google Gemini API, Google Gen AI SDK |
 | Data validation | Pydantic |
-| Local project database | SQLite |
+| Local database | SQLite |
 | PDF generation | fpdf2 |
 | Configuration | python-dotenv |
-| Generated default app stack | Python, Flask, HTML, CSS, JavaScript, SQLite |
+| Default generated app stack | Python, Flask, HTML, CSS, JavaScript, SQLite |
 
-IDEA2APP can also work with user-requested stacks during code generation and existing-project workflows, depending on the request and project files.
+Other stacks may be requested during code generation or detected during existing-project import. Support depends on the project and its runtime requirements.
 
 ## Project structure
 
@@ -84,29 +83,21 @@ IDEA2APP/
 ├── requirements.txt
 ├── prompts/
 ├── services/
-│   ├── ai_service.py
-│   ├── blueprint_service.py
-│   ├── build_runner.py
-│   ├── code_generator.py
-│   ├── export_service.py
-│   ├── validation_service.py
-│   ├── workflow_controller.py
-│   └── zip_service.py
 ├── utils/
 └── workspace/
     ├── projects/
     └── uploads/
 ```
 
-Generated projects and local application data are stored under `workspace/`. This folder is created by the application when it runs.
+Generated projects and local application data are stored under `workspace/`. The application creates this folder when needed.
 
-## Installation and setup
+## Installation
 
 ### Requirements
 
 - Python 3.10 or newer
-- A Google Gemini API key
-- Internet access for Gemini API requests
+- Google Gemini API key
+- Internet access for Gemini requests
 
 ### 1. Clone the repository
 
@@ -128,7 +119,7 @@ source .venv/bin/activate
 
 ```powershell
 python -m venv .venv
-.venv\\Scripts\\activate
+.venv\Scripts\activate
 ```
 
 ### 3. Install dependencies
@@ -137,15 +128,15 @@ python -m venv .venv
 pip install -r requirements.txt
 ```
 
-### 4. Add your Gemini API key
+### 4. Configure the API key
 
-Create a file named `.env` in the project root:
+Create a `.env` file in the project root:
 
 ```env
 GEMINI_API_KEY=your_gemini_api_key
 ```
 
-Keep your real API key private. Do not commit the `.env` file to GitHub.
+Never commit your real API key.
 
 ### 5. Run IDEA2APP
 
@@ -153,16 +144,17 @@ Keep your real API key private. Do not commit the `.env` file to GitHub.
 streamlit run app.py
 ```
 
-Streamlit will show the local address for opening the application in your browser.
+Streamlit will print a local URL. Open it in your browser.
 
-## Current development notes
+## Current limitations and safe use
 
 - IDEA2APP is under active development.
-- AI output can need review and correction. Generated code should be tested before real use.
-- Preview support depends on the generated project's framework and runtime requirements.
-- Do not upload projects that contain secrets, private keys, passwords, or other sensitive data.
+- AI-generated code can contain errors. Review and test it before use.
+- Preview support depends on the generated project's framework and runtime needs.
+- Do not upload projects that contain passwords, API keys, private keys, or other secrets.
+- A successful code-generation response does not guarantee that the generated application is production-ready.
 
 ## Author
 
 **Thajmal Khan**  
-[GitHub](https://github.com/thajmalkhan-tech) · [Portfolio](https://thajmal-profile.netlify.app/)
+[GitHub](https://github.com/thajmalkhan-tech) · [Portfolio](https://thajmal-profile.netlify.app/) · [LinkedIn](https://www.linkedin.com/in/thajmalkhan/)
